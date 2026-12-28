@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -34,13 +35,23 @@
     <img id="picture" hidden>
   </div>
 
-  <p><button id="start">Start camera</button></p>
+  <p>
+    <button id="start">Start camera</button>
+    <button id="stop">Stop camera</button>
+  </p>
 
-  <p><input id="file" type="file" accept="image/*"></p>
+  <p>
+    <input id="file" type="file" accept="image/*">
+  </p>
 
   <p>
     Transparency
     <input id="opacity" type="range" min="0" max="100" value="60">
+  </p>
+
+  <p>
+    Resize
+    <input id="resize" type="range" min="10" max="100" value="60">
   </p>
 
   <script>
@@ -58,6 +69,11 @@
       }
     };
 
+    document.querySelector("#stop").onclick = () => {
+      camera.srcObject?.getTracks().forEach(track => track.stop());
+      camera.srcObject = null;
+    };
+
     document.querySelector("#file").onchange = event => {
       const file = event.target.files[0];
 
@@ -69,6 +85,10 @@
 
     document.querySelector("#opacity").oninput = event => {
       picture.style.opacity = event.target.value / 100;
+    };
+
+    document.querySelector("#resize").oninput = event => {
+      picture.style.width = event.target.value + "%";
     };
 
     let dragging = false;
