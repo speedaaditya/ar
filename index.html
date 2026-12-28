@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TraceAR</title>
+
+  <style>
+    #view {
+      position: relative;
+      width: 100%;
+      height: 70vh;
+    }
+
+    #camera {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #picture {
+      position: absolute;
+      top: 10%;
+      left: 10%;
+      width: 60%;
+      opacity: 0.6;
+      touch-action: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="view">
+    <video id="camera" autoplay playsinline muted></video>
+    <img id="picture" hidden>
+  </div>
+
+  <p><button id="start">Start camera</button></p>
+
+  <p><input id="file" type="file" accept="image/*"></p>
+
+  <p>
+    Transparency
+    <input id="opacity" type="range" min="0" max="100" value="60">
+  </p>
+
+  <script>
+    const camera = document.querySelector("#camera");
+    const picture = document.querySelector("#picture");
+
+    document.querySelector("#start").onclick = async () => {
+      try {
+        camera.srcObject = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+      } catch (error) {
+        alert("Camera error: " + error.message);
+      }
+    };
+
+    document.querySelector("#file").onchange = event => {
+      const file = event.target.files[0];
+
+      if (file) {
+        picture.src = URL.createObjectURL(file);
+        picture.hidden = false;
+      }
+    };
+
+    document.querySelector("#opacity").oninput = event => {
+      picture.style.opacity = event.target.value / 100;
+    };
+
+    let dragging = false;
+    let x, y;
+
+    picture.onpointerdown = event => {
+      dragging = true;
+      x = event.clientX - picture.offsetLeft;
+      y = event.clientY - picture.offsetTop;
+      picture.setPointerCapture(event.pointerId);
+    };
+
+    picture.onpointermove = event => {
+      if (dragging) {
+        picture.style.left = event.clientX - x + "px";
+        picture.style.top = event.clientY - y + "px";
+      }
+    };
+
+    picture.onpointerup = () => dragging = false;
+    picture.onpointercancel = () => dragging = false;
+  </script>
+</body>
+</html>
